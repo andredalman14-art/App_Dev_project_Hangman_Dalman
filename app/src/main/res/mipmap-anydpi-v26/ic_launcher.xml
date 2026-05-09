@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background fills the entire icon space (108dp) -->
+    <background android:drawable="@drawable/icon" />
+    <!-- Foreground sits on top; using the same image ensures no gaps -->
+    <foreground android:drawable="@drawable/icon" />
+    <monochrome android:drawable="@drawable/icon" />
+</adaptive-icon>

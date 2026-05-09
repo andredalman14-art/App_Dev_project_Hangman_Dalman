@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base app theme (used for splash screen) -->
+    <style name="Theme.MySplashScreenHm" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/icon</item>
+        <item name="windowSplashScreenBackground">#0b1a33</item> <!-- Matches the blue background of your icon.png -->
+        <item name="postSplashScreenTheme">@style/Theme.Hanggman.NoActionBar</item>
+    </style>
+
+    <!-- No action bar theme for MainActivity and GameActivity -->
+    <style name="Theme.Hanggman.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+</resources>

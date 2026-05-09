@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "430324294872",
+    "project_id": "hangman-3bda0",
+    "storage_bucket": "hangman-3bda0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:430324294872:android:eb1eefa0186f62259ea3ad",
+        "android_client_info": {
+          "package_name": "com.dalman.hanggman"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYaFADTTKH8yY6YG9XTWnVCL2aV3l5t3E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
