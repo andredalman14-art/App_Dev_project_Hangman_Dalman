@@ -1,75 +1,71 @@
 package com.dalman.hanggman
 
+/**
+ * GameConstants contains the static data and word lists used throughout the game.
+ * It provides a central place to manage categories and word selection logic.
+ */
 object GameConstants {
+
+    /**
+     * List of animal-related words for the ANIMALS category.
+     * Categorized by letter length for balance.
+     */
     val animals = listOf(
-        "ANT", "BAT", "BEE", "CAT", "COW", "DOG", "EEL", "EMU", "FLY", "FOX",
-        "GNU", "HEN", "HOG", "JAY", "PIG", "RAM", "RAT", "YAK",
+        "ANT", "BAT",
 
         // 4-letter animals
-        "BEAR", "BIRD", "BUCK", "BULL", "CALF", "CLAM", "COLT", "CRAB", "CROW",
-        "DEER", "DOVE", "DUCK", "FISH", "FLEA", "FROG", "GNAT", "GOAT", "HARE",
-        "HAWK", "LAMB", "LION", "MOLE", "MULE", "NEWT", "PONY", "SWAN", "TOAD",
-        "WASP", "WOLF", "WORM",
+        "BEAR", "BIRD",
 
         // 5-letter animals
-        "CRANE", "EAGLE", "GECKO", "GOOSE", "HORSE", "HYENA", "LLAMA", "MOOSE",
-        "MOUSE", "OTTER", "PANDA", "QUAIL", "RAVEN", "SHARK", "SHEEP", "SKUNK",
-        "SLOTH", "SNAIL", "SNAKE", "SQUID", "STORK", "SWINE", "TIGER", "TROUT",
-        "VIPER", "WHALE", "ZEBRA",
+        "CRANE", "SNAKE",
 
-        // 6-letter animals
-        "DONKEY", "FALCON", "GIBBON", "JAGUAR", "LIZARD", "MAGPIE", "MONKEY",
-        "PARROT", "RABBIT", "SALMON", "SPIDER", "TOUCAN", "TURTLE", "WALRUS",
-        "WEASEL",
-
-        // 7-letter animals
-        "BUFFALO", "CHICKEN", "DOLPHIN", "GORILLA", "HAMSTER", "LEOPARD",
-        "LOBSTER", "PEACOCK", "PENGUIN", "ROOSTER", "SPARROW", "VULTURE",
-        "HAMSTER",
-
-        // 8-letter animals
-        "ANTELOPE", "CARDINAL", "CHIPMUNK", "FLAMINGO", "HONEYBEE", "MONGOOSE",
-        "REINDEER", "SCORPION", "SQUIRREL", "TORTOISE"
     )
 
+    /**
+     * List of country-related words for the COUNTRY category.
+     * Includes various lengths from 4-letter to 8-letter countries.
+     */
     val country = listOf(
         // 4-letter countries
-        "CUBA", "IRAN", "IRAQ", "LAOS", "OMAN", "PERU", "TOGO", "CHAD", "FIJI", "MALI",
+        "IRAN", "IRAQ",
         // 5-letter countries
-        "CHINA", "EGYPT", "FRANCE", "GHANA", "INDIA", "ITALY", "JAPAN", "KENYA", "LIBYA", "NIGER",
-        "QATAR", "SPAIN", "SUDAN", "SYRIA", "TONGA", "WALES", "YEMEN",
+        "CHINA", "EGYPT",
         // 6-letter countries
-        "BRAZIL", "CANADA", "FRANCE", "GREECE", "ISRAEL", "JORDAN", "KUWAIT", "MEXICO", "NORWAY", "PANAMA",
-        "POLAND", "RUSSIA", "SWEDEN", "TAIWAN", "TURKEY",
+        "CANADA", "FRANCE",
         // 7-letter countries
-        "ALBANIA", "AUSTRIA", "BELARUS", "BELGIUM", "BOLIVIA", "CROATIA", "DENMARK", "ECUADOR", "ENGLAND",
-        "FINLAND", "GEORGIA", "GERMANY", "HUNGARY", "ICELAND", "IRELAND", "MYANMAR", "NIGERIA", "ROMANIA",
-        "UKRAINE", "URUGUAY",
+        "GERMANY",
         // 8-letter countries
-        "BULGARIA", "CAMEROON", "COLOMBIA", "ETHIOPIA", "HONDURAS", "MALAYSIA", "PORTUGAL", "SCOTLAND", "SLOVAKIA", "TANZANIA"
+        "MALAYSIA",
     )
 
+    /**
+     * List of food-related words for the FOOD category.
+     * Focuses primarily on shorter, common food items.
+     */
     val food = listOf(
-        "PEAR", "PLUM", "LIME", "KIWI", "DATE", "FIGS",
+        "PEAR",
         // Vegetables
-        "CORN", "BEET", "KALE", "LEEK", "BEAN", "YAMS",
+        "CORN",
         // Grains & baked
-        "RICE", "CAKE", "ROLL", "TACO", "PITA", "NAAN",
+        "RICE",
         // Proteins
-        "BEEF", "LAMB", "PORK", "DUCK", "TUNA", "EGGS", "CRAB", "CLAM",
+        "BEEF",
         // Dairy
-        "MILK", "BRIE", "FETA",
+        "MILK",
         // Drinks
-        "SODA", "BEER", "WINE",
+        "SODA",
         // Condiments & herbs
-        "SALT", "MAYO", "DILL", "SAGE", "HERB", "MISO",
+        "SALT",
         // Snacks & extras
-        "NUTS", "CHIP", "WRAP", "MEAT", "FISH", "LARD",
+        "NUTS",
         // Easy bonus words
-        "OATS", "LOIN", "RUMP", "RIND", "ROES", "BUNS",
-        "LARD", "SUET", "TOFU", "OKRA"
+        "OATS"
     )
 
+    /**
+     * Defines the available game categories.
+     * RANDOM allows picking from any of the other three lists.
+     */
     enum class Category {
         ANIMALS,
         COUNTRY,
@@ -77,6 +73,10 @@ object GameConstants {
         RANDOM
     }
 
+    /**
+     * Selects a random word from the specified category.
+     * Logic: Uses a when expression to return a random element from the corresponding list.
+     */
     fun getRandomWord(category: Category = Category.RANDOM): String {
         return when (category) {
             Category.ANIMALS -> animals.random()

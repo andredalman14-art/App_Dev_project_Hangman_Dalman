@@ -13,30 +13,25 @@ import com.dalman.hanggman.screen.LoginScreen
 import com.dalman.hanggman.screen.MenuScreen
 import com.dalman.hanggman.screen.SettingScreen
 import com.dalman.hanggman.screen.SignUpScreen
-import kotlin.system.exitProcess
 
-// ── Route constants ───────────────────────────────────────────────────────────
 object Routes {
-    const val SPLASH   = "splash"
-    const val LOGIN    = "login"
+    const val SPLASH = "splash"
+    const val LOGIN = "login"
     const val REGISTER = "register"
-    const val HOME     = "home"
+    const val HOME = "home"
     const val CATEGORY = "category"
     const val SETTINGS = "settings"
 }
 
-// ── NavHost ───────────────────────────────────────────────────────────────────
 @Composable
 fun AppNavGraph(navController: NavHostController) {
-
     val context = LocalContext.current
 
     NavHost(
-        navController    = navController,
+        navController = navController,
         startDestination = Routes.SPLASH
     ) {
-
-        // 0 ─ Splash Screen ────────────────────────────────────────────────────
+        // App starts on splash, then moves to login.
         composable(Routes.SPLASH) {
             HangmanSplashScreen(
                 onSplashFinished = {
@@ -47,7 +42,7 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 1 ─ Login Screen ─────────────────────────────────────────────────────
+        // Successful authentication opens the main menu.
         composable(Routes.LOGIN) {
             LoginScreen(
                 onLoginSuccess = {
@@ -61,7 +56,7 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 2 ─ Register / Sign Up Screen ────────────────────────────────────────
+        // New users create an account, then return to login.
         composable(Routes.REGISTER) {
             SignUpScreen(
                 onSignUpSuccess = {
@@ -75,7 +70,7 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 3 ─ Home / Menu Screen ───────────────────────────────────────────────
+        // The menu branches to category selection, settings, or logout.
         composable(Routes.HOME) {
             MenuScreen(
                 onPlayClick = {
@@ -90,7 +85,7 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 4 ─ Category Screen ──────────────────────────────────────────────────
+        // Category selection starts the game with the chosen word group.
         composable(Routes.CATEGORY) {
             CategoryScreen(
                 onBackClick = {
@@ -114,8 +109,6 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 5 ─ Settings Screen ──────────────────────────────────────────────────
-        // onDismiss → popBackStack() returns to whichever screen opened Settings
         composable(Routes.SETTINGS) {
             SettingScreen(
                 onDismiss = {

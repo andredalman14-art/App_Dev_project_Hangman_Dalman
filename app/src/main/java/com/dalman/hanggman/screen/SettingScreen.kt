@@ -22,47 +22,50 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dalman.hanggman.R
 
-// ── Colors matching the Figma overlay elements ────────────────────────────────
-private val CheckboxBlue  = Color(0xFF4DAFDF)   // filled checkbox
-private val ButtonCyan    = Color(0xFF3BBDE0)   // button face
-private val ButtonShadow  = Color(0xFF2799BC)   // button bottom shadow strip
-private val PixelBorder   = Color(0xFF1A1A2E)   // all dark outlines
-private val CloseCircle   = Color(0xFFE0E0E0)   // close button circle fill
-private val TextBlack     = Color(0xFF1A1A2E)   // label + title text
-private val White         = Color(0xFFFFFFFF)
+private val CheckboxBlue = Color(0xFF4DAFDF)
+private val ButtonCyan = Color(0xFF3BBDE0)
+private val PixelBorder = Color(0xFF1A1A2E)
+private val CloseCircle = Color(0xFFE0E0E0)
+private val TextBlack = Color(0xFF1A1A2E)
+private val White = Color(0xFFFFFFFF)
 
+/**
+ * Settings screen allowing users to toggle sound and music, and view "About" information.
+ * Uses a custom checkbox and button implementation to maintain the game's pixel-art aesthetic.
+ */
 @Composable
 fun SettingScreen(
     onDismiss: () -> Unit = {}
 ) {
+    // Local state for settings (currently not persisted beyond the session in this view)
     var soundChecked by remember { mutableStateOf(true) }
     var musicChecked by remember { mutableStateOf(true) }
+    var showAbout by remember { mutableStateOf(false) }
+
+    val adaptive = rememberAdaptiveUi()
 
     Box(modifier = Modifier.fillMaxSize()) {
-
-        // ── Background image — unchanged, same as every other screen ─────────
+        // Background: Full-screen image setting the atmosphere
         Image(
-            painter            = painterResource(id = R.drawable.background_game),
+            painter = painterResource(id = R.drawable.background_game),
             contentDescription = null,
-            contentScale       = ContentScale.Crop,
-            modifier           = Modifier.fillMaxSize()
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
 
-        // ── Dialog content centred on top of the background ───────────────────
         Column(
-            modifier            = Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.Center)
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = adaptive.horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            // ── Close (✕) circle — top-right ──────────────────────────────────
+            // Dismiss button: Allows the user to close the settings overlay and return to the menu
             Box(modifier = Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .size(34.dp)
+                        .size(if (adaptive.isSmallPhone) 30.dp else 34.dp)
                         .clip(RoundedCornerShape(50))
                         .background(CloseCircle)
                         .border(2.dp, PixelBorder, RoundedCornerShape(50))
@@ -70,96 +73,177 @@ fun SettingScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text       = "✕",
-                        color      = PixelBorder,
-                        fontSize   = 13.sp,
+                        text = "X",
+                        color = PixelBorder,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(if (adaptive.isSmallPhone) 6.dp else 8.dp))
 
-            // ── Title — white border box, identical to LOGIN title ────────────
+            // Screen title: Header text for the settings section
             Text(
-                text          = "SETTING",
-                fontSize      = 30.sp,
-                fontWeight    = FontWeight.ExtraBold,
-                fontFamily    = FontFamily.Monospace,
-                color         = White,
+                text = "SETTING",
+                fontSize = adaptive.headingSize,
+                fontWeight = FontWeight.ExtraBold,
+                fontFamily = FontFamily.Monospace,
+                color = White,
                 letterSpacing = 4.sp,
-                modifier      = Modifier
+                modifier = Modifier
                     .border(3.dp, White, RoundedCornerShape(4.dp))
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(if (adaptive.isSmallPhone) 20.dp else 28.dp))
 
-            // ── Sound row ─────────────────────────────────────────────────────
+            // Sound Toggle: Checkbox for enabling or disabling sound effects
             CheckboxRow(
-                label           = "Sound",
-                checked         = soundChecked,
+                label = "Sound",
+                checked = soundChecked,
                 onCheckedChange = { soundChecked = it }
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(if (adaptive.isSmallPhone) 14.dp else 18.dp))
 
-            // ── Music row ─────────────────────────────────────────────────────
+            // Music Toggle: Checkbox for enabling or disabling background music
             CheckboxRow(
-                label           = "Music",
-                checked         = musicChecked,
+                label = "Music",
+                checked = musicChecked,
                 onCheckedChange = { musicChecked = it }
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(if (adaptive.isSmallPhone) 24.dp else 32.dp))
 
-            // ── SHARE button ──────────────────────────────────────────────────
-            PixelButton(text = "SHARE", onClick = { /* TODO */ })
+            // About Button: Triggers the AboutCard overlay with game details
+            PixelButton(
+                text = "ABOUT",
+                onClick = { showAbout = true }
+            )
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // ── RATE button ───────────────────────────────────────────────────
-            PixelButton(text = "RATE",  onClick = { /* TODO */ })
+        // About Information Overlay: Displays game descriptions when "ABOUT" is clicked
+        if (showAbout) {
+            AboutCard(
+                onClose = { showAbout = false }
+            )
         }
     }
 }
 
-// ── Checkbox row: label left, filled square right ─────────────────────────────
+/**
+ * An overlay card displaying information about the game.
+ */
+@Composable
+private fun AboutCard(
+    onClose: () -> Unit
+) {
+    val adaptive = rememberAdaptiveUi()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.35f))
+            .padding(horizontal = adaptive.horizontalPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(White)
+                .border(3.dp, PixelBorder, RoundedCornerShape(10.dp))
+                .padding(18.dp)
+        ) {
+            // Close button for the card
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(CloseCircle)
+                    .border(2.dp, PixelBorder, RoundedCornerShape(50))
+                    .clickable { onClose() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "X",
+                    color = PixelBorder,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+
+            Column(
+                modifier = Modifier.padding(top = 36.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "ABOUT",
+                    color = TextBlack,
+                    fontSize = adaptive.headingSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 3.sp
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Hangman is a word-guessing game where players try to uncover a hidden word by suggesting letters within a limited number of attempts. Its purpose is to entertain users while improving their vocabulary and spelling skills. It addresses the need for a simple, accessible, and educational game that can be played anytime on a mobile device.",
+                    color = TextBlack,
+                    fontSize = adaptive.bodySize,
+                    fontWeight = FontWeight.Medium,
+                    fontFamily = FontFamily.Monospace,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 22.sp
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Reusable row with a label and a custom checkbox.
+ */
 @Composable
 private fun CheckboxRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val adaptive = rememberAdaptiveUi()
+
     Row(
-        modifier              = Modifier.fillMaxWidth(),
-        verticalAlignment     = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text       = label,
-            fontSize   = 17.sp,
+            text = label,
+            fontSize = adaptive.buttonTextSize,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
-            color      = White
+            color = White
         )
 
-        // Blue fill + ✓ when checked, white when unchecked
         Box(
             modifier = Modifier
                 .size(30.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(if (checked) CheckboxBlue else CheckboxBlue)
+                .background(CheckboxBlue)
                 .border(2.5.dp, PixelBorder, RoundedCornerShape(3.dp))
                 .clickable { onCheckedChange(!checked) },
             contentAlignment = Alignment.Center
         ) {
             if (checked) {
                 Text(
-                    text       = "✓",
-                    color      = White,
-                    fontSize   = 18.sp,
+                    text = "✓",
+                    color = White,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = FontFamily.Monospace
                 )
@@ -168,46 +252,37 @@ private fun CheckboxRow(
     }
 }
 
-// ── Pixel button with 3-D shadow strip at the bottom ─────────────────────────
 @Composable
 private fun PixelButton(
     text: String,
     onClick: () -> Unit
 ) {
+    val adaptive = rememberAdaptiveUi()
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(adaptive.buttonHeight)
             .clip(RoundedCornerShape(6.dp))
             .background(ButtonCyan)
             .border(2.5.dp, PixelBorder, RoundedCornerShape(6.dp))
             .clickable { onClick() }
     ) {
-        // Bottom shadow strip
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(7.dp)
-                .align(Alignment.BottomCenter)
-                .background(ButtonShadow)
-        )
-        // Label
         Text(
-            text          = text,
-            fontSize      = 18.sp,
-            fontWeight    = FontWeight.ExtraBold,
-            fontFamily    = FontFamily.Monospace,
-            color         = Color.Black,
-            textAlign     = TextAlign.Center,
+            text = text,
+            fontSize = adaptive.buttonTextSize,
+            fontWeight = FontWeight.ExtraBold,
+            fontFamily = FontFamily.Monospace,
+            color = Color.Black,
+            textAlign = TextAlign.Center,
             letterSpacing = 3.sp,
-            modifier      = Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.Center)
         )
     }
 }
 
-// ── Preview ───────────────────────────────────────────────────────────────────
 @Preview(showBackground = true, widthDp = 320, heightDp = 620)
 @Composable
 fun SettingsScreenPreview() {

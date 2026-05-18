@@ -35,31 +35,36 @@ private val ChalkDim      = Color(0xFFB8C4D4)
 private val DangerRed     = Color(0xFFD94040)
 private val GlowBlue      = Color(0xFF4A8FE8)
 
-// ─────────────────────────────────────────────────────────────────
-//  ENTRY POINT — drop this composable into your NavGraph/Activity
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Custom Animated Splash Screen.
+ * Logic: Sequences multiple animations (Gallows -> Stickman -> Title -> Dashes)
+ * before navigating to the next screen.
+ */
 @SuppressLint("UseOfNonLambdaOffsetOverload")
 @Composable
 fun HangmanSplashScreen(
     onSplashFinished: () -> Unit
 ) {
     // ── timeline flags ──────────────────────────────────────────
+    // Tracks the visibility state of each UI component for staggered entry
     var showGallows   by remember { mutableStateOf(false) }
     var showStickman  by remember { mutableStateOf(false) }
     var showTitle     by remember { mutableStateOf(false) }
     var showDashes    by remember { mutableStateOf(false) }
     var showParticles by remember { mutableStateOf(false) }
 
+    // Coroutine to handle the timing of components appearing one after another
     LaunchedEffect(Unit) {
         delay(200);  showGallows   = true
         delay(600);  showStickman  = true
         delay(400);  showTitle     = true
         delay(300);  showDashes    = true
         delay(200);  showParticles = true
-        delay(1800); onSplashFinished()
+        delay(3300); onSplashFinished() // Total duration: 5 seconds
     }
 
     // ── ambient slow-rotate for background particles ─────────────
+    // Perpetual rotation for background decorative elements
     val infiniteTransition = rememberInfiniteTransition(label = "ambient")
     val bgRotation by infiniteTransition.animateFloat(
         initialValue = 0f, targetValue = 360f,
@@ -68,6 +73,7 @@ fun HangmanSplashScreen(
     )
 
     // ── rope swing ───────────────────────────────────────────────
+    // Subtle swinging motion for the stickman on the gallows
     val swingAngle by infiniteTransition.animateFloat(
         initialValue = -6f, targetValue = 6f,
         animationSpec = infiniteRepeatable(
@@ -78,6 +84,7 @@ fun HangmanSplashScreen(
     )
 
     // ── title pulse glow ─────────────────────────────────────────
+    // Pulsating alpha for the background glow of the "HANGMAN" text
     val titleGlow by infiniteTransition.animateFloat(
         initialValue = 0.6f, targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -88,6 +95,7 @@ fun HangmanSplashScreen(
     )
 
     // ── entry animations ─────────────────────────────────────────
+    // Smooth transitions for alpha and scale when components first appear
     val gallowsAlpha  by animateFloatAsState(if (showGallows)  1f else 0f, tween(500), label = "ga")
     val gallowsScale  by animateFloatAsState(if (showGallows)  1f else 0.7f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "gs")
     val stickAlpha    by animateFloatAsState(if (showStickman) 1f else 0f, tween(400), label = "sa")
@@ -110,6 +118,7 @@ fun HangmanSplashScreen(
     ) {
 
         // ── background decorative particles ──────────────────────
+        // Draws ambient glowing circles and X marks in the background
         if (showParticles) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawAmbientParticles(bgRotation)
@@ -122,6 +131,7 @@ fun HangmanSplashScreen(
         ) {
 
             // ── GALLOWS + STICKMAN ────────────────────────────────
+            // Custom drawn gallows with a swinging stickman animation
             Box(
                 modifier = Modifier
                     .size(260.dp, 300.dp)
@@ -130,9 +140,9 @@ fun HangmanSplashScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    // gallows structure
+                    // Draw wooden gallows structure
                     drawGallows()
-                    // stickman — pivot at rope attachment point
+                    // Draw stickman with rotation applied at the rope pivot point
                     if (showStickman) {
                         withTransform({
                             rotate(
@@ -149,8 +159,9 @@ fun HangmanSplashScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             // ── TITLE ─────────────────────────────────────────────
+            // Game title with a pulsating glow effect
             Box(modifier = Modifier.alpha(titleAlpha).offset(y = titleOffset.dp)) {
-                // glow layer
+                // glow layer (behind text)
                 Text(
                     text = "HANGMAN",
                     fontFamily = FontFamily.Serif,
@@ -160,6 +171,7 @@ fun HangmanSplashScreen(
                     letterSpacing = 6.sp,
                     modifier     = Modifier.offset(x = 2.dp, y = 2.dp)
                 )
+                // main text layer
                 Text(
                     text = "HANGMAN",
                     fontFamily   = FontFamily.Serif,
@@ -173,24 +185,26 @@ fun HangmanSplashScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // ── DASHES ────────────────────────────────────────────
+            // Represents the hidden word blanks appearing with a stagger effect
             AnimatedDashes(visible = showDashes, alpha = dashesAlpha)
 
             Spacer(modifier = Modifier.height(48.dp))
 
             // ── LOADING DOTS ──────────────────────────────────────
+            // Three-dot indicator showing the app is preparing
             LoadingDots()
         }
     }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  DRAW: gallows (wooden beams)
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Draws the wooden gallows using basic Canvas primitive shapes.
+ */
 private fun DrawScope.drawGallows() {
     val w = size.width
     val h = size.height
 
-    // vertical post
+    // vertical post (dark shadow and main highlight)
     drawLine(RopeDark, Offset(w * 0.28f, h * 0.92f), Offset(w * 0.28f, h * 0.06f), strokeWidth = 22f, cap = StrokeCap.Round)
     drawLine(RopeGold, Offset(w * 0.25f, h * 0.92f), Offset(w * 0.25f, h * 0.06f), strokeWidth = 16f, cap = StrokeCap.Round)
 
@@ -206,7 +220,7 @@ private fun DrawScope.drawGallows() {
     drawLine(RopeDark, Offset(w * 0.10f, h * 0.93f), Offset(w * 0.46f, h * 0.93f), strokeWidth = 28f, cap = StrokeCap.Round)
     drawLine(RopeGold, Offset(w * 0.10f, h * 0.92f), Offset(w * 0.46f, h * 0.92f), strokeWidth = 20f, cap = StrokeCap.Round)
 
-    // rope
+    // multi-threaded rope detail
     val ropeColors = listOf(RopeGold, RopeDark, RopeGold, RopeDark, RopeGold)
     ropeColors.forEachIndexed { i, color ->
         drawLine(
@@ -218,9 +232,9 @@ private fun DrawScope.drawGallows() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  DRAW: stick figure
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Draws the sad stickman figure with facial features.
+ */
 private fun DrawScope.drawStickman(alpha: Float) {
     val w = size.width
     val h = size.height
@@ -229,7 +243,7 @@ private fun DrawScope.drawStickman(alpha: Float) {
     val headR = h * 0.075f
     val chalk = ChalkWhite.copy(alpha = alpha)
 
-    // head
+    // head circle
     drawCircle(chalk, radius = headR, center = Offset(cx, headY), style = Stroke(width = 5f))
 
     // sad face eyes
@@ -237,7 +251,7 @@ private fun DrawScope.drawStickman(alpha: Float) {
     drawCircle(chalk.copy(alpha = alpha * 0.9f), radius = 3f, center = Offset(cx - headR * 0.35f, eyeY))
     drawCircle(chalk.copy(alpha = alpha * 0.9f), radius = 3f, center = Offset(cx + headR * 0.35f, eyeY))
 
-    // frown
+    // frowning mouth path
     val mouthPath = Path().apply {
         moveTo(cx - headR * 0.3f, headY + headR * 0.35f)
         quadraticBezierTo(cx, headY + headR * 0.15f, cx + headR * 0.3f, headY + headR * 0.35f)
@@ -247,21 +261,21 @@ private fun DrawScope.drawStickman(alpha: Float) {
     val bodyTop = headY + headR
     val bodyBot = bodyTop + headR * 2.4f
 
-    // body
+    // body line
     drawLine(chalk, Offset(cx, bodyTop), Offset(cx, bodyBot), strokeWidth = 5f)
 
-    // arms
+    // arms lines
     drawLine(chalk, Offset(cx, bodyTop + headR * 0.6f), Offset(cx - headR * 1.1f, bodyTop + headR * 1.5f), strokeWidth = 5f, cap = StrokeCap.Round)
     drawLine(chalk, Offset(cx, bodyTop + headR * 0.6f), Offset(cx + headR * 1.1f, bodyTop + headR * 1.5f), strokeWidth = 5f, cap = StrokeCap.Round)
 
-    // legs
+    // legs lines
     drawLine(chalk, Offset(cx, bodyBot), Offset(cx - headR * 0.9f, bodyBot + headR * 1.4f), strokeWidth = 5f, cap = StrokeCap.Round)
     drawLine(chalk, Offset(cx, bodyBot), Offset(cx + headR * 0.9f, bodyBot + headR * 1.4f), strokeWidth = 5f, cap = StrokeCap.Round)
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  DRAW: ambient floating particles
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Draws floating, oscillating particles in the background for atmospheric effect.
+ */
 private fun DrawScope.drawAmbientParticles(rotation: Float) {
     val particles = listOf(
         Triple(0.12f, 0.18f, 6f),  Triple(0.85f, 0.12f, 4f),
@@ -278,7 +292,7 @@ private fun DrawScope.drawAmbientParticles(rotation: Float) {
             radius = r,
             center = Offset(size.width * xf, size.height * yf)
         )
-        // cross/letter hint particles
+        // Draw cross marks on every third particle
         if (i % 3 == 0) {
             drawLine(
                 DangerRed.copy(alpha = osc * 0.7f),
@@ -296,9 +310,9 @@ private fun DrawScope.drawAmbientParticles(rotation: Float) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  ANIMATED DASHES  (word blanks)
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Renders the word blanks (dashes) with a staggered entry animation.
+ */
 @Composable
 private fun AnimatedDashes(visible: Boolean, alpha: Float) {
     val dashCount = 8
@@ -307,7 +321,7 @@ private fun AnimatedDashes(visible: Boolean, alpha: Float) {
     LaunchedEffect(visible) {
         if (visible) {
             staggered.forEachIndexed { i, anim ->
-                delay(i * 80L)
+                delay(i * 80L) // Stagger effect
                 anim.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy))
             }
         }
@@ -331,9 +345,9 @@ private fun AnimatedDashes(visible: Boolean, alpha: Float) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  THREE-DOT LOADING INDICATOR
-// ─────────────────────────────────────────────────────────────────
+/**
+ * Renders three pulsating dots at the bottom to indicate loading activity.
+ */
 @Composable
 private fun LoadingDots() {
     val infiniteTransition = rememberInfiniteTransition(label = "dots")
