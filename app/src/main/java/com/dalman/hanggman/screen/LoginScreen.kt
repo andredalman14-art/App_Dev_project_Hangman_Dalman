@@ -327,6 +327,7 @@ fun LoginScreen(
                                         if (uid == null) {
                                             isLoading = false
                                             emailServerError = "Account does not exist"
+                                            Toast.makeText(context, "Account does not exist", Toast.LENGTH_SHORT).show()
                                             return@addOnCompleteListener
                                         }
 
@@ -344,6 +345,7 @@ fun LoginScreen(
                                                 } else {
                                                     auth.signOut()
                                                     emailServerError = "Account does not exist"
+                                                    Toast.makeText(context, "Account does not exist", Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                             .addOnFailureListener {
@@ -359,6 +361,7 @@ fun LoginScreen(
                                         when (task.exception) {
                                             is FirebaseAuthInvalidUserException -> {
                                                 emailServerError = "Account does not exist"
+                                                Toast.makeText(context, "Account does not exist", Toast.LENGTH_SHORT).show()
                                             }
 
                                             is FirebaseAuthInvalidCredentialsException -> {
@@ -368,6 +371,7 @@ fun LoginScreen(
                                                     errorMessage.contains("user record", ignoreCase = true)
                                                 ) {
                                                     emailServerError = "Account does not exist"
+                                                    Toast.makeText(context, "Account does not exist", Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     passwordServerError = "incorrect password"
                                                 }
